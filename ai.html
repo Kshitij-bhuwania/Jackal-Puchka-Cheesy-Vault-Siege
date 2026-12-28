@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -270,35 +270,17 @@
     .ab-icon { font-size: 19px; line-height: 1; }
     .ab-name { font-size: 8px; font-weight: 800; margin-top: 2px; color: var(--cream-muted); }
 
-    .ab-auto {
-      position: absolute;
-      bottom: 2px;
-      right: 3px;
-      font-size: 7px;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      padding: 0 3px;
-      border-radius: 3px;
-      background: rgba(76, 175, 80, 0.9);
-      color: #061407;
-      line-height: 1.25;
-      pointer-events: none;
-    }
-
     .ab-cd {
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      inset: 0;
       background: rgba(0, 0, 0, 0.68);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 900;
       color: var(--cream);
       pointer-events: none;
-      transition: height 80ms linear;
     }
 
     /* Overlays */
@@ -507,7 +489,7 @@
       </div>
       <button id="playNowBtn" type="button" class="play-cta">PLAY NOW</button>
       <div style="font-size:11px;color:#675243;font-weight:700;text-align:center;">
-        Move: WASD / Arrows / Touch Joystick • Dash: Space • Powers: 100% AUTO once unlocked
+        Move: WASD / Arrows / Touch Joystick • Dash: Space • Powers: Keys 1–6 or Tap Dock
       </div>
     </div>
   </div>
@@ -710,6 +692,12 @@
         keys[e.code] = true;
         if (state.phase === 'playing') {
           if (e.code === 'Space') { e.preventDefault(); triggerDash(); }
+          if (e.code === 'Digit1') castAbility('orbit');
+          if (e.code === 'Digit2') castAbility('shockwave');
+          if (e.code === 'Digit3') castAbility('slam');
+          if (e.code === 'Digit4') castAbility('pasta');
+          if (e.code === 'Digit5') castAbility('magnet');
+          if (e.code === 'Digit6') castAbility('meteor');
           if (e.code === 'Escape') setPhase('paused');
         } else if (state.phase === 'paused' && e.code === 'Escape') {
           setPhase('playing');
@@ -792,20 +780,20 @@
         dock.innerHTML = ABILITIES.map((ab) => {
           const lv = state.abLv[ab.id];
           const cd = state.abCd[ab.id];
-          const maxCd = ab.id === 'orbit' ? 1 : Math.max(1.2, ab.baseCd * (1 - (Math.max(1, lv) - 1) * 0.1));
-          const cdPct = (cd > 0 && lv > 0) ? Math.min(100, (cd / maxCd) * 100) : 0;
           const cls = lv === 0 ? 'locked' : cd <= 0 ? 'ready' : '';
           return `
-            <div class="ability-slot ${cls}" title="${ab.title}: ${ab.desc} (Auto-cast)">
+            <button type="button" class="ability-slot ${cls}" data-ab="${ab.id}" title="${ab.title}: ${ab.desc}">
               <span class="ab-key">${ab.key}</span>
               <span class="ab-lv">${lv > 0 ? 'L' + lv : ''}</span>
               <span class="ab-icon">${ab.icon}</span>
               <span class="ab-name">${ab.name}</span>
-              ${lv > 0 ? `<span class="ab-auto">AUTO</span>` : ''}
-              ${cd > 0 && lv > 0 ? `<div class="ab-cd" style="height:${cdPct}%;">${cd.toFixed(1)}</div>` : ''}
-            </div>
+              ${cd > 0 && lv > 0 ? `<div class="ab-cd">${cd.toFixed(1)}</div>` : ''}
+            </button>
           `;
         }).join('');
+        dock.querySelectorAll('.ability-slot').forEach((btn) => {
+          btn.addEventListener('click', () => castAbility(btn.dataset.ab));
+        });
       }
 
       function syncHud() {
@@ -1316,26 +1304,6 @@
           if (state.abCd[k] > 0) state.abCd[k] = Math.max(0, state.abCd[k] - dt);
         }
 
-        // Automatically cast all unlocked skills whenever their cooldown finishes
-        const hasTargets = state.enemies.length > 0 || Boolean(state.boss);
-        for (const ab of ABILITIES) {
-          if (ab.id === 'orbit') continue;
-          if (state.abLv[ab.id] > 0 && state.abCd[ab.id] <= 0) {
-            if (ab.id === 'magnet' && state.fragments.length > 0) {
-              castAbility('magnet');
-            } else if (hasTargets) {
-              // Smart auto-aim toward closest target for Pasta Barrage
-              if (ab.id === 'pasta') {
-                const target = state.boss || state.enemies.reduce((best, e) =>
-                  Math.hypot(e.x - p.x, e.y - p.y) < Math.hypot(best.x - p.x, best.y - p.y) ? e : best
-                , state.enemies[0]);
-                if (target) p.aim = Math.atan2(target.y - p.y, target.x - p.x);
-              }
-              castAbility(ab.id);
-            }
-          }
-        }
-
         // Movement
         let mx = 0, my = 0;
         if (keys.KeyW || keys.ArrowUp) my -= 1;
@@ -1381,6 +1349,13 @@
           if (state.boss && Math.hypot(state.boss.x - ox, state.boss.y - oy) < state.boss.r + 16 && state.boss.hitFlash <= 0) {
             damageBoss(16 + state.abLv.orbit * 6);
           }
+        }
+
+        // Auto Pasta stream
+        state.autoPastaCd -= dt;
+        if (state.autoPastaCd <= 0 && (state.enemies.length || state.boss)) {
+          state.autoPastaCd = Math.max(0.55, 1.35 - state.abLv.pasta * 0.14);
+          firePastaBarrage(1);
         }
 
         // Spawn & prune fragments around camera
@@ -1849,4 +1824,3 @@
   </script>
 </body>
 </html>
-```
