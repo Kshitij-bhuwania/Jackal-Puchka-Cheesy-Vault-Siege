@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,8 +7,7 @@
   <style>
     :root {
       --espresso: #140f0c;
-      --charcoal: #1e1713;
-      --panel: rgba(24, 18, 15, 0.88);
+      --panel: rgba(24, 18, 15, 0.9);
       --cream: #fff8eb;
       --cream-muted: #c8baa6;
       --orange: #F26522;
@@ -44,7 +42,6 @@
       touch-action: none;
     }
 
-    /* Compact Top HUD (~46px) */
     .hud-top {
       position: fixed;
       top: 0;
@@ -56,7 +53,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(18, 13, 10, 0.9);
+      background: rgba(18, 13, 10, 0.92);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       z-index: 20;
@@ -131,18 +128,16 @@
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 80ms ease, background 120ms ease;
     }
     .hud-btn:active { transform: scale(0.95); }
     .hud-btn-orange { background: var(--orange); color: #140f0c; border-color: transparent; }
     .hud-btn-green { background: var(--green); color: #0b1a0c; border-color: transparent; }
 
-    /* Floating HP & XP card */
     .status-float {
       position: fixed;
       top: 54px;
       left: 10px;
-      width: 210px;
+      width: 224px;
       padding: 8px 10px;
       border-radius: 12px;
       background: var(--panel);
@@ -155,13 +150,35 @@
     .bar-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-size: 10px;
       font-weight: 800;
       margin-bottom: 3px;
       color: var(--cream-muted);
+      gap: 6px;
+    }
+
+    .regen-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(76, 175, 80, 0.22);
+      border: 1px solid rgba(76, 175, 80, 0.7);
+      color: #86efac;
+      font-size: 9px;
+      font-weight: 900;
+      animation: regenPulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes regenPulse {
+      0%, 100% { box-shadow: 0 0 0 rgba(76, 175, 80, 0); }
+      50% { box-shadow: 0 0 8px rgba(76, 175, 80, 0.65); }
     }
 
     .bar-track {
+      position: relative;
       width: 100%;
       height: 7px;
       border-radius: 999px;
@@ -170,35 +187,44 @@
       margin-bottom: 6px;
     }
     .bar-track:last-child { margin-bottom: 0; }
-    .bar-fill { height: 100%; transition: width 120ms ease; }
+    .bar-lag {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: rgba(255, 255, 255, 0.78);
+      transition: width 180ms linear;
+    }
+    .bar-fill {
+      position: relative;
+      height: 100%;
+      transition: width 90ms ease;
+    }
 
-    /* Boss HP Banner */
     .boss-bar-wrap {
       position: fixed;
       top: 54px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(420px, calc(100vw - 240px));
+      width: min(440px, calc(100vw - 260px));
       min-width: 180px;
-      padding: 6px 10px;
+      padding: 7px 11px;
       border-radius: 12px;
-      background: rgba(40, 12, 12, 0.92);
+      background: rgba(40, 12, 12, 0.94);
       border: 1.5px solid var(--crimson);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
       display: none;
       z-index: 16;
       pointer-events: none;
     }
     .boss-bar-wrap.show { display: block; }
 
-    /* Toast Callout */
     .toast {
       position: fixed;
-      top: 108px;
+      top: 112px;
       left: 50%;
       transform: translateX(-50%);
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(20, 15, 12, 0.9);
+      background: rgba(20, 15, 12, 0.92);
       border: 1.5px solid var(--gold);
       color: var(--gold);
       font-size: 12px;
@@ -211,7 +237,6 @@
     }
     .toast.show { opacity: 1; }
 
-    /* Bottom 6-Ability Dock */
     .ability-dock {
       position: fixed;
       bottom: 10px;
@@ -221,7 +246,7 @@
       gap: 6px;
       padding: 6px 8px;
       border-radius: 16px;
-      background: rgba(18, 13, 10, 0.88);
+      background: rgba(18, 13, 10, 0.9);
       border: 1px solid var(--border);
       backdrop-filter: blur(8px);
       z-index: 20;
@@ -231,8 +256,8 @@
 
     .ability-slot {
       position: relative;
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       flex-shrink: 0;
       border-radius: 12px;
       border: 1.5px solid var(--border);
@@ -245,45 +270,39 @@
       justify-content: center;
       padding: 2px;
       overflow: hidden;
-      transition: transform 80ms ease, border-color 120ms ease;
     }
     .ability-slot:active { transform: scale(0.92); }
-    .ability-slot.ready { border-color: rgba(76, 175, 80, 0.65); }
+    .ability-slot.ready { border-color: rgba(76, 175, 80, 0.72); }
     .ability-slot.locked { opacity: 0.45; }
 
-    .ab-key {
-      position: absolute;
-      top: 2px;
-      left: 4px;
-      font-size: 9px;
-      font-weight: 900;
-      color: var(--gold);
-    }
-    .ab-lv {
-      position: absolute;
-      top: 2px;
-      right: 4px;
-      font-size: 9px;
-      font-weight: 900;
-      color: #a7f3d0;
-    }
-    .ab-icon { font-size: 19px; line-height: 1; }
+    .ab-key { position: absolute; top: 2px; left: 4px; font-size: 9px; font-weight: 900; color: var(--gold); }
+    .ab-lv { position: absolute; top: 2px; right: 4px; font-size: 9px; font-weight: 900; color: #a7f3d0; }
+    .ab-icon { font-size: 18px; line-height: 1; }
     .ab-name { font-size: 8px; font-weight: 800; margin-top: 2px; color: var(--cream-muted); }
-
+    .ab-badge {
+      position: absolute;
+      bottom: 1px;
+      font-size: 7px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      padding: 0 3px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fde68a;
+    }
     .ab-cd {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.68);
+      background: rgba(0, 0, 0, 0.65);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 900;
       color: var(--cream);
       pointer-events: none;
     }
 
-    /* Overlays */
     .overlay {
       position: fixed;
       inset: 0;
@@ -299,7 +318,7 @@
 
     .card {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       background: var(--cream);
       color: var(--ink);
       border: 3px solid var(--ink);
@@ -357,10 +376,7 @@
       font-weight: 900;
       cursor: pointer;
     }
-    .dur-btn.active {
-      background: var(--green);
-      color: #071908;
-    }
+    .dur-btn.active { background: var(--green); color: #071908; }
 
     .play-cta {
       padding: 12px 20px;
@@ -373,21 +389,24 @@
       cursor: pointer;
       box-shadow: 0 4px 0 var(--ink);
     }
-    .play-cta:active {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 var(--ink);
-    }
+    .play-cta:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
 
-    /* Draft Cards */
     .draft-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
-    @media (max-width: 560px) {
+    @media (max-width: 640px) {
       .draft-grid { grid-template-columns: 1fr; }
-      .status-float { width: 165px; }
-      .boss-bar-wrap { display: none !important; }
+      .status-float { width: 168px; }
+      .boss-bar-wrap {
+        top: 138px;
+        left: 10px;
+        right: 10px;
+        transform: none;
+        width: auto;
+        min-width: 0;
+      }
     }
     .draft-card {
       text-align: left;
@@ -399,7 +418,16 @@
       box-shadow: 0 3px 0 var(--ink);
     }
     .draft-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
-    .draft-title { font-size: 13px; font-weight: 900; margin-top: 4px; }
+    .draft-badge {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--ink);
+      margin-bottom: 4px;
+    }
+    .draft-title { font-size: 13px; font-weight: 900; }
     .draft-desc { font-size: 11px; color: #574437; margin-top: 3px; font-weight: 600; }
 
     .stats-grid {
@@ -415,15 +443,43 @@
     }
     .stat-k { font-size: 10px; font-weight: 800; color: #675243; text-transform: uppercase; }
     .stat-v { font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+    .err-banner {
+      position: fixed;
+      bottom: 82px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: min(680px, calc(100vw - 24px));
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(127, 29, 29, 0.96);
+      border: 1.5px solid #fca5a5;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 60;
+    }
+    .err-banner.show { display: flex; }
+    .err-close {
+      background: #fff;
+      color: #7f1d1d;
+      border: none;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 900;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Compact Top HUD -->
   <header class="hud-top">
     <div class="brand-wrap">
-      <!-- Embedded SVG Chaat Puchka Logo -->
       <svg width="34" height="30" viewBox="0 0 88 76" fill="none" aria-label="Chaat Puchka">
         <path d="M18 44C9 44 4 38 5.5 30C6.5 24 11.5 20 17 19.5C17.5 10 25 4 35 4C43 4 49.5 8.5 52 15C58.5 15 64.5 20 65.2 27C66 34.5 61 41 53.8 42.8L51.8 56H20.5L18 44Z" fill="#4CAF50" stroke="#140f0c" stroke-width="4" stroke-linejoin="round"/>
         <path d="M21 45H52M27 46.5L28 55M36.5 46.5V55M46 46.5L45 55" stroke="#140f0c" stroke-width="2.6" stroke-linecap="round"/>
@@ -439,7 +495,7 @@
         <span id="etaDisplay">08:00</span>
         <input id="etaInput" class="eta-input" type="text" value="08:00" style="display:none;" aria-label="Edit Kitchen Order ETA" />
       </div>
-      <div class="pill" style="color:var(--gold);">Siege <span id="siegeClock">07:00</span></div>
+      <div class="pill" style="color:var(--gold);">Siege <span id="siegeClock">05:00</span></div>
       <div class="pill">Kills <span id="killsVal">0</span></div>
       <div class="pill">Score <span id="scoreVal">0</span></div>
       <button id="audioBtn" type="button" class="hud-btn">SFX ON</button>
@@ -449,52 +505,60 @@
     </div>
   </header>
 
-  <!-- Floating HP / XP Card -->
   <div class="status-float">
-    <div class="bar-row"><span>HP</span><span id="hpText">100 / 100</span></div>
-    <div class="bar-track"><div id="hpFill" class="bar-fill" style="background:linear-gradient(90deg,#ef4444,#F26522);width:100%;"></div></div>
+    <div class="bar-row">
+      <span>HP <span id="regenBadge" class="regen-badge" style="display:none;">+<span id="regenRateVal">0.0</span>/s</span></span>
+      <span id="hpText">100 / 100</span>
+    </div>
+    <div class="bar-track">
+      <div id="hpLag" class="bar-lag" style="width:100%;"></div>
+      <div id="hpFill" class="bar-fill" style="background:linear-gradient(90deg,#ef4444,#F26522);width:100%;"></div>
+    </div>
     <div class="bar-row"><span id="lvText">LV 1</span><span id="xpText">0 / 25 XP</span></div>
     <div class="bar-track"><div id="xpFill" class="bar-fill" style="background:linear-gradient(90deg,#4CAF50,#FFCA28);width:0%;"></div></div>
   </div>
 
-  <!-- Boss HP Banner -->
   <div id="bossBanner" class="boss-bar-wrap">
-    <div class="bar-row" style="color:#fecaca;"><span>FOOD INSPECTOR / HEALTH COACH</span><span id="bossHpText">1600</span></div>
-    <div class="bar-track" style="height:9px;"><div id="bossHpFill" class="bar-fill" style="background:linear-gradient(90deg,#ef4444,#FFCA28);width:100%;"></div></div>
+    <div class="bar-row" style="color:#fecaca;"><span>ULTIMATE FOOD INSPECTOR</span><span id="bossHpText">12000</span></div>
+    <div class="bar-track" style="height:10px;">
+      <div id="bossHpLag" class="bar-lag" style="width:100%;"></div>
+      <div id="bossHpFill" class="bar-fill" style="background:linear-gradient(90deg,#ef4444,#FFCA28);width:100%;"></div>
+    </div>
   </div>
 
-  <!-- Callout Toast -->
   <div id="toast" class="toast"></div>
 
-  <!-- Bottom 6-Ability Dock -->
   <nav id="abilityDock" class="ability-dock" aria-label="Cheesy Powers"></nav>
 
-  <!-- Story Intro Overlay -->
+  <div id="errBanner" class="err-banner" role="alert">
+    <span id="errText">Runtime error</span>
+    <button id="errClose" type="button" class="err-close">Dismiss</button>
+  </div>
+
   <div id="introOverlay" class="overlay show">
     <div class="card">
       <span class="kicker">Chaat Puchka • Break. Taste. Smile</span>
       <h1>Jackal Puchka: Cheesy Vault Siege</h1>
       <p>
-        You are the <strong>Ultimate Chaat</strong>. The cheesy food storage vault has been captured by the
-        <strong>Health Coach / Food Inspector</strong>. Collect illustrated Pizza, Chaat, Burger &amp; Pasta fragments,
-        upgrade your 6 cheesy powers, survive escalating waves of angry diet zombies, and defeat the Food Inspector
-        to restore the <strong>Vault Key</strong>.
+        You are the <strong>Ultimate Chaat</strong>. Defeat broccoli zombies and healthy food inspectors (Mini Inspector,
+        Diet Coach, Nutrition Auditor &amp; Kale Enforcer) to drop Pizza, Chaat, Burger &amp; Pasta fragments right where
+        they fall, unlock and auto-fire cheesy powers, gain Max HP and passive regen from Lv.3+, and defeat the
+        <strong>Ultimate Food Inspector</strong> to claim the <strong>Vault Key</strong>.
       </p>
       <div class="dur-row">
         <span>Siege Duration:</span>
-        <button type="button" data-dur="300" class="dur-btn">5 min</button>
-        <button type="button" data-dur="420" class="dur-btn active">7 min</button>
+        <button type="button" data-dur="300" class="dur-btn active">5 min</button>
+        <button type="button" data-dur="420" class="dur-btn">7 min</button>
         <button type="button" data-dur="480" class="dur-btn">8 min</button>
         <button type="button" data-dur="600" class="dur-btn">10 min</button>
       </div>
       <button id="playNowBtn" type="button" class="play-cta">PLAY NOW</button>
       <div style="font-size:11px;color:#675243;font-weight:700;text-align:center;">
-        Move: WASD / Arrows / Touch Joystick • Dash: Space • Powers: Keys 1–6 or Tap Dock
+        Move: WASD / Arrows / Touch Joystick • Dash: Space • Powers Auto-Fire Once Unlocked
       </div>
     </div>
   </div>
 
-  <!-- Upgrade Draft Overlay (Level Up) -->
   <div id="draftOverlay" class="overlay">
     <div class="card">
       <span class="kicker">Level Up! Choose 1 Upgrade</span>
@@ -503,12 +567,11 @@
     </div>
   </div>
 
-  <!-- Pause Overlay -->
   <div id="pauseOverlay" class="overlay">
     <div class="card">
       <span class="kicker">Paused</span>
       <h2>Kitchen Timeout</h2>
-      <p>Resume the siege, jump straight to the Food Inspector boss, or restart fresh.</p>
+      <p>Resume the siege, jump straight to the Ultimate Food Inspector boss, or restart fresh.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button id="resumeBtn" type="button" class="play-cta" style="padding:10px 16px;font-size:14px;">Resume</button>
         <button id="pauseBossBtn" type="button" class="dur-btn">Skip to Boss</button>
@@ -517,19 +580,18 @@
     </div>
   </div>
 
-  <!-- Victory / Defeat Overlay -->
   <div id="endOverlay" class="overlay">
     <div class="card">
       <span id="endKicker" class="kicker">Vault Key Restored!</span>
       <h2 id="endTitle">Victory!</h2>
-      <p id="endSub">The Food Inspector is defeated and the cheesy food vault is open again.</p>
+      <p id="endSub">The Ultimate Food Inspector is defeated and the cheesy food vault is open again.</p>
       <div class="stats-grid">
         <div class="stat-box"><div class="stat-k">Score</div><div id="stScore" class="stat-v">0</div></div>
-        <div class="stat-box"><div class="stat-k">Best Score</div><div id="stBest" class="stat-v">0</div></div>
+        <div class="stat-box"><div class="stat-k">Level</div><div id="stLevel" class="stat-v">1</div></div>
         <div class="stat-box"><div class="stat-k">Kills</div><div id="stKills" class="stat-v">0</div></div>
         <div class="stat-box"><div class="stat-k">Fragments</div><div id="stFrags" class="stat-v">0</div></div>
       </div>
-      <button id="replayBtn" type="button" class="play-cta">Play Again</button>
+      <button id="replayBtn" type="button" class="play-cta">Retry</button>
     </div>
   </div>
 
@@ -537,9 +599,16 @@
     (() => {
       'use strict';
 
-      // =====================================================
-      // WEB AUDIO API SOUND EFFECTS (Zero external files)
-      // =====================================================
+      const errBanner = document.getElementById('errBanner');
+      const errText = document.getElementById('errText');
+      function reportError(msg) {
+        errText.textContent = String(msg || 'Unexpected error');
+        errBanner.classList.add('show');
+      }
+      document.getElementById('errClose').addEventListener('click', () => errBanner.classList.remove('show'));
+      window.addEventListener('error', (e) => reportError(e.message || e.error));
+      window.addEventListener('unhandledrejection', (e) => reportError(e.reason));
+
       const SFX = (() => {
         let ctx = null;
         let muted = false;
@@ -572,43 +641,43 @@
           } catch (_) {}
         }
         return {
-          pop() { tone(520, 'triangle', 0.08, 0.09, 0, 840); },
-          chime() { tone(740, 'sine', 0.09, 0.08, 0, 1080); },
+          pop() { tone(520, 'triangle', 0.08, 0.08, 0, 840); },
+          chime() { tone(740, 'sine', 0.09, 0.07, 0, 1080); },
           hit() { tone(190, 'sawtooth', 0.12, 0.08, 0, 95); },
-          slam() { tone(140, 'triangle', 0.22, 0.14, 0, 52); },
+          slam() { tone(140, 'triangle', 0.22, 0.12, 0, 52); },
           levelUp() {
-            tone(523.25, 'triangle', 0.14, 0.11, 0);
-            tone(659.25, 'triangle', 0.14, 0.11, 0.08);
-            tone(783.99, 'sine', 0.24, 0.12, 0.16);
+            tone(523.25, 'triangle', 0.14, 0.1, 0);
+            tone(659.25, 'triangle', 0.14, 0.1, 0.08);
+            tone(783.99, 'sine', 0.24, 0.11, 0.16);
           },
           bossAlert() {
-            tone(220, 'sawtooth', 0.2, 0.11, 0);
-            tone(165, 'sawtooth', 0.28, 0.12, 0.22);
+            tone(220, 'sawtooth', 0.2, 0.1, 0);
+            tone(165, 'sawtooth', 0.28, 0.11, 0.22);
           },
           win() {
-            tone(523.25, 'triangle', 0.14, 0.12, 0);
-            tone(659.25, 'triangle', 0.14, 0.12, 0.1);
-            tone(783.99, 'triangle', 0.16, 0.12, 0.2);
-            tone(1046.5, 'sine', 0.35, 0.14, 0.3);
+            tone(523.25, 'triangle', 0.14, 0.11, 0);
+            tone(659.25, 'triangle', 0.14, 0.11, 0.1);
+            tone(783.99, 'triangle', 0.16, 0.11, 0.2);
+            tone(1046.5, 'sine', 0.35, 0.13, 0.3);
           },
-          toggle() { muted = !muted; return !muted; },
-          isOn() { return !muted; }
+          toggle() { muted = !muted; return !muted; }
         };
       })();
 
-      // =====================================================
-      // CONSTANTS & ABILITIES
-      // =====================================================
-      const BEST_KEY = 'jp_cheesy_vault_best_v2';
       const CHUNK_SIZE = 320;
 
       const ABILITIES = [
-        { id: 'orbit', key: '1', name: 'Orbit', title: 'Cheese Orbit Blades', icon: '🍕', desc: 'Spinning pizza wedges slice enemies.', baseCd: 0, auto: true },
-        { id: 'shockwave', key: '2', name: 'Wave', title: 'Chaat Shockwave', icon: '🍲', desc: 'Expanding orange-green tangy splash ring.', baseCd: 4.5 },
-        { id: 'slam', key: '3', name: 'Slam', title: 'Burger Slam', icon: '🍔', desc: 'Heavy knockback impact around you.', baseCd: 5.5 },
-        { id: 'pasta', key: '4', name: 'Pasta', title: 'Pasta Barrage', icon: '🍝', desc: 'Homing cheesy pasta projectiles.', baseCd: 3.8 },
-        { id: 'magnet', key: '5', name: 'Magnet', title: 'Masala Magnet Nova', icon: '🧲', desc: 'Pulls all nearby fragments & blasts foes.', baseCd: 8.0 },
-        { id: 'meteor', key: '6', name: 'Meteor', title: 'Paneer Meteor Rain', icon: '☄️', desc: 'Drops cheesy meteors on enemy clusters.', baseCd: 9.0 }
+        { id: 'orbit', key: '1', name: 'Orbit', title: 'Cheese Orbit Blades', icon: '🍕', desc: 'Spinning pizza wedges slice enemies.', baseCd: 0, kind: 'power' },
+        { id: 'shockwave', key: '2', name: 'Wave', title: 'Chaat Shockwave', icon: '🍲', desc: 'Auto-fires tangy splash rings.', baseCd: 4.2, kind: 'power' },
+        { id: 'slam', key: '3', name: 'Slam', title: 'Burger Slam', icon: '🍔', desc: 'Auto-fires heavy knockback slams.', baseCd: 5.2, kind: 'power' },
+        { id: 'pasta', key: '4', name: 'Pasta', title: 'Pasta Barrage', icon: '🍝', desc: 'Auto-fires homing cheesy pasta.', baseCd: 3.4, kind: 'power' },
+        { id: 'magnet', key: '5', name: 'Magnet', title: 'Masala Magnet Nova', icon: '🧲', desc: 'Auto-pulls food & blasts foes.', baseCd: 7.5, kind: 'power' },
+        { id: 'meteor', key: '6', name: 'Meteor', title: 'Paneer Meteor Rain', icon: '☄️', desc: 'Auto-drops cheesy meteors.', baseCd: 8.5, kind: 'power' }
+      ];
+
+      const DRAFT_PASSIVES = [
+        { id: 'maxhp', title: 'Max HP Boost', icon: '❤️', desc: '+25 Max HP & Heal +25 immediately.' },
+        { id: 'regen', title: 'Masala Regen', icon: '🌿', desc: '+1.5 HP/s passive regeneration.' }
       ];
 
       const FRAG_TYPES = [
@@ -616,6 +685,13 @@
         { id: 'chaat', label: 'Chaat', color: '#4CAF50', xp: 7, score: 40 },
         { id: 'burger', label: 'Burger', color: '#FFCA28', xp: 9, score: 50 },
         { id: 'pasta', label: 'Pasta', color: '#EF4444', xp: 8, score: 45 }
+      ];
+
+      const INSPECTOR_ROSTER = [
+        { name: 'Mini Inspector', hp: 74, speed: 96, r: 23, dmg: 13, accent: '#F26522', score: 180, xpBonus: 1.25 },
+        { name: 'Diet Coach', hp: 92, speed: 88, r: 24, dmg: 15, accent: '#38bdf8', score: 210, xpBonus: 1.35 },
+        { name: 'Nutrition Auditor', hp: 112, speed: 82, r: 25, dmg: 17, accent: '#facc15', score: 240, xpBonus: 1.45 },
+        { name: 'Kale Enforcer', hp: 132, speed: 102, r: 24, dmg: 18, accent: '#22c55e', score: 260, xpBonus: 1.5 }
       ];
 
       const canvas = document.getElementById('gameCanvas');
@@ -632,42 +708,37 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
-      // Deterministic hash for infinite chunks
       function hash2(x, y) {
-        let n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+        const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
         return n - Math.floor(n);
       }
 
-      // =====================================================
-      // GAME STATE
-      // =====================================================
       const state = {
-        phase: 'intro', // 'intro' | 'playing' | 'draft' | 'paused' | 'victory' | 'defeat'
-        siegeDuration: 420,
-        siegeLeft: 420,
+        phase: 'intro',
+        siegeDuration: 300,
+        siegeLeft: 300,
         kills: 0,
         score: 0,
-        bestScore: 0,
         fragsCollected: 0,
         level: 1,
         xp: 0,
         xpNeed: 25,
+        bonusRegen: 0,
         shake: 0,
         toastTimer: 0,
         orbitAngle: 0,
-        autoPastaCd: 0.9,
-        spawnFragCd: 0.4,
-        spawnEnemyCd: 0.8,
-        // Editable Kitchen Order ETA (08:00 default)
+        spawnEnemyCd: 0.7,
         etaSec: 8 * 60,
         etaRunning: true,
         etaDone: false,
+        hpLagPct: 100,
+        bossLagPct: 100,
         player: {
           x: 0, y: 0, vx: 0, vy: 0, r: 22,
           hp: 100, maxHp: 100,
           aim: 0, bob: 0, invuln: 0, dashCd: 0, dashTimer: 0, magnetPulse: 0
         },
-        abLv: { orbit: 1, shockwave: 1, slam: 1, pasta: 1, magnet: 0, meteor: 0 },
+        abLv: { orbit: 1, shockwave: 0, slam: 0, pasta: 0, magnet: 0, meteor: 0 },
         abCd: { orbit: 0, shockwave: 0, slam: 0, pasta: 0, magnet: 0, meteor: 0 },
         fragments: [],
         enemies: [],
@@ -680,11 +751,11 @@
         vaultKey: null
       };
 
-      try { state.bestScore = Number(localStorage.getItem(BEST_KEY) || 0) || 0; } catch (_) {}
+      function getRegenRate() {
+        const base = state.level >= 3 ? 1.5 + (state.level - 3) * 0.65 : 0;
+        return base + state.bonusRegen;
+      }
 
-      // =====================================================
-      // INPUT (WASD/Arrows + Space Dash + 1-6 + Touch Joystick)
-      // =====================================================
       const keys = {};
       const joy = { active: false, id: null, sx: 0, sy: 0, dx: 0, dy: 0 };
 
@@ -692,12 +763,6 @@
         keys[e.code] = true;
         if (state.phase === 'playing') {
           if (e.code === 'Space') { e.preventDefault(); triggerDash(); }
-          if (e.code === 'Digit1') castAbility('orbit');
-          if (e.code === 'Digit2') castAbility('shockwave');
-          if (e.code === 'Digit3') castAbility('slam');
-          if (e.code === 'Digit4') castAbility('pasta');
-          if (e.code === 'Digit5') castAbility('magnet');
-          if (e.code === 'Digit6') castAbility('meteor');
           if (e.code === 'Escape') setPhase('paused');
         } else if (state.phase === 'paused' && e.code === 'Escape') {
           setPhase('playing');
@@ -740,9 +805,6 @@
         }
       });
 
-      // =====================================================
-      // HELPERS & UI
-      // =====================================================
       function formatMMSS(sec) {
         const s = Math.max(0, Math.ceil(sec));
         return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
@@ -782,26 +844,37 @@
           const cd = state.abCd[ab.id];
           const cls = lv === 0 ? 'locked' : cd <= 0 ? 'ready' : '';
           return `
-            <button type="button" class="ability-slot ${cls}" data-ab="${ab.id}" title="${ab.title}: ${ab.desc}">
+            <button type="button" class="ability-slot ${cls}" title="${ab.title}: ${ab.desc}">
               <span class="ab-key">${ab.key}</span>
               <span class="ab-lv">${lv > 0 ? 'L' + lv : ''}</span>
               <span class="ab-icon">${ab.icon}</span>
               <span class="ab-name">${ab.name}</span>
-              ${cd > 0 && lv > 0 ? `<div class="ab-cd">${cd.toFixed(1)}</div>` : ''}
+              <span class="ab-badge">${lv === 0 ? 'LOCKED' : 'AUTO'}</span>
+              ${cd > 0 && lv > 0 && ab.baseCd > 0 ? `<div class="ab-cd">${cd.toFixed(1)}</div>` : ''}
             </button>
           `;
         }).join('');
-        dock.querySelectorAll('.ability-slot').forEach((btn) => {
-          btn.addEventListener('click', () => castAbility(btn.dataset.ab));
-        });
       }
 
       function syncHud() {
         document.getElementById('siegeClock').textContent = formatMMSS(state.siegeLeft);
         document.getElementById('killsVal').textContent = state.kills;
         document.getElementById('scoreVal').textContent = state.score;
+
+        const hpPct = Math.max(0, Math.min(100, (state.player.hp / state.player.maxHp) * 100));
         document.getElementById('hpText').textContent = `${Math.max(0, Math.ceil(state.player.hp))} / ${state.player.maxHp}`;
-        document.getElementById('hpFill').style.width = `${Math.max(0, (state.player.hp / state.player.maxHp) * 100)}%`;
+        document.getElementById('hpFill').style.width = `${hpPct}%`;
+        document.getElementById('hpLag').style.width = `${Math.max(hpPct, state.hpLagPct)}%`;
+
+        const regen = getRegenRate();
+        const badge = document.getElementById('regenBadge');
+        if (regen > 0) {
+          badge.style.display = 'inline-flex';
+          document.getElementById('regenRateVal').textContent = regen.toFixed(1);
+        } else {
+          badge.style.display = 'none';
+        }
+
         document.getElementById('lvText').textContent = `LV ${state.level}`;
         document.getElementById('xpText').textContent = `${Math.floor(state.xp)} / ${state.xpNeed} XP`;
         document.getElementById('xpFill').style.width = `${Math.min(100, (state.xp / state.xpNeed) * 100)}%`;
@@ -809,17 +882,16 @@
         const bb = document.getElementById('bossBanner');
         if (state.boss) {
           bb.classList.add('show');
-          document.getElementById('bossHpText').textContent = `${Math.max(0, Math.ceil(state.boss.hp))}`;
-          document.getElementById('bossHpFill').style.width = `${Math.max(0, (state.boss.hp / state.boss.maxHp) * 100)}%`;
+          const bPct = Math.max(0, Math.min(100, (state.boss.hp / state.boss.maxHp) * 100));
+          document.getElementById('bossHpText').textContent = `${Math.max(0, Math.ceil(state.boss.hp))} / ${state.boss.maxHp}`;
+          document.getElementById('bossHpFill').style.width = `${bPct}%`;
+          document.getElementById('bossHpLag').style.width = `${Math.max(bPct, state.bossLagPct)}%`;
         } else {
           bb.classList.remove('show');
         }
         renderDock();
       }
 
-      // =====================================================
-      // GAMEPLAY: RESET, SPAWN, ABILITIES, DRAFT, BOSS
-      // =====================================================
       function startNewGame(durSec) {
         state.siegeDuration = durSec || state.siegeDuration;
         state.siegeLeft = state.siegeDuration;
@@ -829,13 +901,16 @@
         state.level = 1;
         state.xp = 0;
         state.xpNeed = 25;
+        state.bonusRegen = 0;
         state.shake = 0;
+        state.hpLagPct = 100;
+        state.bossLagPct = 100;
         state.player = {
           x: 0, y: 0, vx: 0, vy: 0, r: 22,
           hp: 100, maxHp: 100,
           aim: 0, bob: 0, invuln: 0, dashCd: 0, dashTimer: 0, magnetPulse: 0
         };
-        state.abLv = { orbit: 1, shockwave: 1, slam: 1, pasta: 1, magnet: 0, meteor: 0 };
+        state.abLv = { orbit: 1, shockwave: 0, slam: 0, pasta: 0, magnet: 0, meteor: 0 };
         state.abCd = { orbit: 0, shockwave: 0, slam: 0, pasta: 0, magnet: 0, meteor: 0 };
         state.fragments = [];
         state.enemies = [];
@@ -847,67 +922,91 @@
         state.boss = null;
         state.vaultKey = null;
 
-        for (let i = 0; i < 16; i++) spawnFragment();
         for (let i = 0; i < 6; i++) spawnEnemy();
-        showToast('Collect cheesy fragments & unlock powers!');
+        showToast('Cheese Orbit Blades active! Defeat broccoli & inspectors for food.');
         syncHud();
         setPhase('playing');
       }
 
-      function spawnFragment() {
-        const ang = Math.random() * Math.PI * 2;
-        const dist = 160 + Math.random() * Math.max(vw, vh) * 0.58;
+      function dropFoodAtExact(x, y, hpScale = 1, xpBonus = 1) {
         const def = FRAG_TYPES[Math.floor(Math.random() * FRAG_TYPES.length)];
+        const levelXpBoost = 1 + (state.level - 1) * 0.14;
+        const toughnessBoost = 1 + Math.max(0, hpScale - 1) * 0.65;
+        const xpMult = Math.min(3.2, levelXpBoost * toughnessBoost * xpBonus);
         state.fragments.push({
           ...def,
-          x: state.player.x + Math.cos(ang) * dist,
-          y: state.player.y + Math.sin(ang) * dist,
+          x,
+          y,
           r: 14,
-          bob: Math.random() * Math.PI * 2
+          bob: Math.random() * Math.PI * 2,
+          xpMult
         });
       }
 
       function spawnEnemy() {
-        const kinds = [
-          { name: 'Broccoli', hp: 36, speed: 78, r: 20, dmg: 9 },
-          { name: 'Kale', hp: 26, speed: 108, r: 17, dmg: 8 },
-          { name: 'Salad', hp: 48, speed: 66, r: 22, dmg: 11 },
-          { name: 'Celery', hp: 24, speed: 122, r: 16, dmg: 7 }
-        ];
-        const def = kinds[Math.floor(Math.random() * kinds.length)];
+        if (state.boss || state.vaultKey) return;
+        const inspectorChance = Math.min(0.68, 0.22 + (state.level - 1) * 0.08);
+        const isInspector = Math.random() < inspectorChance;
+        let def;
+        if (isInspector) {
+          const unlockedPool = state.level >= 4
+            ? INSPECTOR_ROSTER
+            : state.level >= 2
+              ? INSPECTOR_ROSTER.slice(0, 3)
+              : [INSPECTOR_ROSTER[0]];
+          const pick = unlockedPool[Math.floor(Math.random() * unlockedPool.length)];
+          def = { ...pick, isMiniInspector: true };
+        } else {
+          def = { name: 'Broccoli', hp: 38, speed: 78, r: 20, dmg: 9, accent: '#22c55e', score: 110, xpBonus: 1, isMiniInspector: false };
+        }
         const ang = Math.random() * Math.PI * 2;
         const dist = Math.hypot(vw, vh) * 0.58 + 70;
-        const waveScale = 1 + Math.min(2.2, (state.level - 1) * 0.16);
+        const hpScale = 1 + (state.level - 1) * 0.3;
+        const dmgScale = 1 + (state.level - 1) * 0.18;
+        const spdScale = 1 + Math.min(0.55, (state.level - 1) * 0.04);
         state.enemies.push({
           ...def,
           x: state.player.x + Math.cos(ang) * dist,
           y: state.player.y + Math.sin(ang) * dist,
-          hp: def.hp * waveScale,
-          maxHp: def.hp * waveScale,
+          hp: def.hp * hpScale,
+          maxHp: def.hp * hpScale,
+          dmg: def.dmg * dmgScale,
+          speed: def.speed * spdScale,
+          hpScale,
           hitFlash: 0
         });
       }
 
       function summonBoss() {
         if (state.boss) return;
+        for (const e of state.enemies) {
+          state.kills += 1;
+          state.score += e.score || 110;
+          addParticles(e.x, e.y, e.accent || '#4CAF50', 8);
+          dropFoodAtExact(e.x, e.y, e.hpScale || 1, e.xpBonus || 1);
+        }
+        state.enemies = [];
+
+        const maxHp = 12000 + (state.level - 1) * 1400;
         const ang = Math.random() * Math.PI * 2;
         state.boss = {
-          x: state.player.x + Math.cos(ang) * 380,
-          y: state.player.y + Math.sin(ang) * 260,
-          r: 44,
-          hp: 1600,
-          maxHp: 1600,
-          speed: 92,
-          attackCd: 2.2,
-          telegraph: null, // { type: 'slam'|'charge', x, y, r, t, maxT }
+          x: state.player.x + Math.cos(ang) * 360,
+          y: state.player.y + Math.sin(ang) * 240,
+          r: 46,
+          hp: maxHp,
+          maxHp,
+          speed: 96,
+          attackCd: 2.1,
+          telegraph: null,
           chargeVx: 0,
           chargeVy: 0,
           chargeTimer: 0,
           hitFlash: 0
         };
+        state.bossLagPct = 100;
         SFX.bossAlert();
         state.shake = 14;
-        showToast('ALERT: Food Inspector has entered the vault!');
+        showToast('ALERT: Ultimate Food Inspector! Regular zombies cleared.');
         syncHud();
       }
 
@@ -932,7 +1031,7 @@
         if (!b) return;
         b.hp -= dmg;
         b.hitFlash = 0.12;
-        state.score += Math.round(dmg * 0.5);
+        state.score += Math.round(dmg * 0.25);
         addPopup(b.x, b.y - b.r - 10, `${Math.round(dmg)}`, '#F26522');
         if (b.hp <= 0 && !state.vaultKey) {
           state.vaultKey = { x: b.x, y: b.y, r: 24, bob: 0 };
@@ -942,77 +1041,6 @@
           SFX.win();
           showToast('Vault Key dropped! Grab it to restore the vault!');
         }
-      }
-
-      function castAbility(id) {
-        if (state.phase !== 'playing') return;
-        const lv = state.abLv[id];
-        if (!lv || lv <= 0) { showToast('Level up to unlock this power!'); return; }
-        if (state.abCd[id] > 0) return;
-        const def = ABILITIES.find((a) => a.id === id);
-        const p = state.player;
-
-        if (id === 'orbit') {
-          state.orbitAngle += 1.2;
-          SFX.pop();
-          return;
-        }
-        state.abCd[id] = Math.max(1.2, def.baseCd * (1 - (lv - 1) * 0.1));
-
-        if (id === 'shockwave') {
-          const maxR = 135 + lv * 32;
-          const dmg = 38 + lv * 18;
-          state.rings.push({ x: p.x, y: p.y, r: 18, maxR, color: '#4CAF50', life: 0.45 });
-          state.rings.push({ x: p.x, y: p.y, r: 8, maxR: maxR * 0.85, color: '#F26522', life: 0.45 });
-          SFX.slam();
-          for (const e of state.enemies) {
-            if (Math.hypot(e.x - p.x, e.y - p.y) < maxR + e.r) dealDamage(e, dmg, '#4CAF50');
-          }
-          if (state.boss && Math.hypot(state.boss.x - p.x, state.boss.y - p.y) < maxR + state.boss.r) damageBoss(dmg * 1.15);
-        } else if (id === 'slam') {
-          const maxR = 155 + lv * 28;
-          const dmg = 52 + lv * 22;
-          state.shake = 12;
-          state.rings.push({ x: p.x, y: p.y, r: 22, maxR, color: '#FFCA28', life: 0.42 });
-          SFX.slam();
-          for (const e of state.enemies) {
-            const d = Math.hypot(e.x - p.x, e.y - p.y) || 1;
-            if (d < maxR + e.r) {
-              dealDamage(e, dmg, '#FFCA28');
-              e.x += ((e.x - p.x) / d) * 65;
-              e.y += ((e.y - p.y) / d) * 65;
-            }
-          }
-          if (state.boss && Math.hypot(state.boss.x - p.x, state.boss.y - p.y) < maxR + state.boss.r) damageBoss(dmg * 1.25);
-        } else if (id === 'pasta') {
-          firePastaBarrage(3 + lv);
-        } else if (id === 'magnet') {
-          p.magnetPulse = 1.6;
-          state.rings.push({ x: p.x, y: p.y, r: 24, maxR: 260 + lv * 40, color: '#FFCA28', life: 0.55 });
-          SFX.levelUp();
-          for (const e of state.enemies) {
-            const d = Math.hypot(e.x - p.x, e.y - p.y);
-            if (d < 240 + lv * 35) dealDamage(e, 28 + lv * 14, '#FFCA28');
-          }
-          if (state.boss && Math.hypot(state.boss.x - p.x, state.boss.y - p.y) < 250 + state.boss.r) damageBoss(36 + lv * 16);
-          showToast('Masala Magnet Nova!');
-        } else if (id === 'meteor') {
-          const count = 2 + lv;
-          SFX.slam();
-          for (let i = 0; i < count; i++) {
-            const target = state.enemies[i % Math.max(1, state.enemies.length)] || state.boss || { x: p.x + (Math.random() - 0.5) * 320, y: p.y + (Math.random() - 0.5) * 240 };
-            state.meteors.push({
-              x: target.x + (Math.random() - 0.5) * 70,
-              y: target.y + (Math.random() - 0.5) * 70,
-              r: 64 + lv * 10,
-              t: 0.65 + i * 0.14,
-              maxT: 0.65 + i * 0.14,
-              dmg: 70 + lv * 26
-            });
-          }
-          showToast('Paneer Meteor Rain!');
-        }
-        syncHud();
       }
 
       function firePastaBarrage(count) {
@@ -1030,31 +1058,104 @@
             rot: ang
           });
         }
-        SFX.pop();
+      }
+
+      function autoFireAbility(id) {
+        const lv = state.abLv[id];
+        if (!lv || lv <= 0) return;
+        const def = ABILITIES.find((a) => a.id === id);
+        if (!def || def.baseCd <= 0) return;
+        const p = state.player;
+        state.abCd[id] = Math.max(1.2, def.baseCd * (1 - (lv - 1) * 0.09));
+
+        if (id === 'shockwave') {
+          const maxR = 135 + lv * 32;
+          const dmg = 38 + lv * 18;
+          state.rings.push({ x: p.x, y: p.y, r: 18, maxR, color: '#4CAF50', life: 0.45 });
+          state.rings.push({ x: p.x, y: p.y, r: 8, maxR: maxR * 0.85, color: '#F26522', life: 0.45 });
+          for (const e of state.enemies) {
+            if (Math.hypot(e.x - p.x, e.y - p.y) < maxR + e.r) dealDamage(e, dmg, '#4CAF50');
+          }
+          if (state.boss && Math.hypot(state.boss.x - p.x, state.boss.y - p.y) < maxR + state.boss.r) damageBoss(dmg * 1.15);
+        } else if (id === 'slam') {
+          const maxR = 155 + lv * 28;
+          const dmg = 52 + lv * 22;
+          state.shake = Math.max(state.shake, 7);
+          state.rings.push({ x: p.x, y: p.y, r: 22, maxR, color: '#FFCA28', life: 0.42 });
+          for (const e of state.enemies) {
+            const d = Math.hypot(e.x - p.x, e.y - p.y) || 1;
+            if (d < maxR + e.r) {
+              dealDamage(e, dmg, '#FFCA28');
+              e.x += ((e.x - p.x) / d) * 65;
+              e.y += ((e.y - p.y) / d) * 65;
+            }
+          }
+          if (state.boss && Math.hypot(state.boss.x - p.x, state.boss.y - p.y) < maxR + state.boss.r) damageBoss(dmg * 1.25);
+        } else if (id === 'pasta') {
+          firePastaBarrage(2 + lv);
+        } else if (id === 'magnet') {
+          p.magnetPulse = 1.6;
+          state.rings.push({ x: p.x, y: p.y, r: 24, maxR: 260 + lv * 40, color: '#FFCA28', life: 0.55 });
+          for (const e of state.enemies) {
+            if (Math.hypot(e.x - p.x, e.y - p.y) < 240 + lv * 35) dealDamage(e, 28 + lv * 14, '#FFCA28');
+          }
+          if (state.boss && Math.hypot(state.boss.x - p.x, state.boss.y - p.y) < 250 + state.boss.r) damageBoss(36 + lv * 16);
+        } else if (id === 'meteor') {
+          const count = 2 + lv;
+          for (let i = 0; i < count; i++) {
+            const target = state.enemies[i % Math.max(1, state.enemies.length)] || state.boss || { x: p.x + (Math.random() - 0.5) * 320, y: p.y + (Math.random() - 0.5) * 240 };
+            state.meteors.push({
+              x: target.x + (Math.random() - 0.5) * 70,
+              y: target.y + (Math.random() - 0.5) * 70,
+              r: 64 + lv * 10,
+              t: 0.65 + i * 0.14,
+              maxT: 0.65 + i * 0.14,
+              dmg: 70 + lv * 26
+            });
+          }
+        }
       }
 
       function openDraft() {
         setPhase('draft');
         SFX.levelUp();
-        const pool = ABILITIES.filter((a) => state.abLv[a.id] < 5).sort(() => Math.random() - 0.5).slice(0, 3);
-        if (!pool.length) { setPhase('playing'); return; }
+        const pool = [
+          ...ABILITIES.filter((a) => state.abLv[a.id] < 5).map((a) => ({ kind: 'power', ...a })),
+          ...DRAFT_PASSIVES.map((p) => ({ kind: 'passive', ...p }))
+        ].sort(() => Math.random() - 0.5).slice(0, 3);
+
         const grid = document.getElementById('draftGrid');
-        grid.innerHTML = pool.map((ab, idx) => {
-          const cur = state.abLv[ab.id];
+        grid.innerHTML = pool.map((item, idx) => {
+          const isNew = item.kind === 'power' && state.abLv[item.id] === 0;
+          const badge = item.kind === 'passive' ? 'BOOST' : (isNew ? 'UNLOCK' : `Lv.${state.abLv[item.id]} → Lv.${state.abLv[item.id] + 1}`);
+          const badgeBg = item.kind === 'passive' ? '#bae6fd' : (isNew ? '#fed7aa' : '#bbf7d0');
           return `
-            <button type="button" class="draft-card" data-pick="${ab.id}">
-              <div style="font-size:22px;">${ab.icon} <span style="font-size:11px;color:var(--orange);font-weight:900;">[${idx + 1}]</span></div>
-              <div class="draft-title">${ab.title}</div>
-              <div class="draft-desc">${cur === 0 ? 'UNLOCK Power' : `Upgrade Lv.${cur} → Lv.${cur + 1}`} • ${ab.desc}</div>
+            <button type="button" class="draft-card" data-kind="${item.kind}" data-id="${item.id}">
+              <span class="draft-badge" style="background:${badgeBg};">${badge}</span>
+              <div style="font-size:20px;">${item.icon} <span style="font-size:11px;color:var(--orange);font-weight:900;">[${idx + 1}]</span></div>
+              <div class="draft-title">${item.title}</div>
+              <div class="draft-desc">${item.desc}</div>
             </button>
           `;
         }).join('');
+
         grid.querySelectorAll('.draft-card').forEach((card) => {
           card.addEventListener('click', () => {
-            const id = card.dataset.pick;
-            state.abLv[id] = Math.min(5, state.abLv[id] + 1);
-            state.player.hp = Math.min(state.player.maxHp, state.player.hp + 15);
-            showToast(`${ABILITIES.find((a) => a.id === id).title} → Lv.${state.abLv[id]}!`);
+            const kind = card.dataset.kind;
+            const id = card.dataset.id;
+            if (kind === 'power') {
+              const wasLocked = state.abLv[id] === 0;
+              state.abLv[id] = Math.min(5, state.abLv[id] + 1);
+              if (wasLocked) state.abCd[id] = 0;
+              showToast(`${ABILITIES.find((a) => a.id === id).title} → Lv.${state.abLv[id]}!`);
+            } else if (id === 'maxhp') {
+              state.player.maxHp += 25;
+              state.player.hp = Math.min(state.player.maxHp, state.player.hp + 25);
+              showToast('Max HP +25 & Healed +25!');
+            } else if (id === 'regen') {
+              state.bonusRegen += 1.5;
+              showToast('Masala Regen +1.5 HP/s!');
+            }
             SFX.pop();
             syncHud();
             setPhase('playing');
@@ -1063,100 +1164,43 @@
       }
 
       function finishGame(victory) {
-        if (state.score > state.bestScore) {
-          state.bestScore = state.score;
-          try { localStorage.setItem(BEST_KEY, String(state.bestScore)); } catch (_) {}
-        }
         document.getElementById('endKicker').textContent = victory ? 'Vault Key Restored!' : 'Siege Fallen';
         document.getElementById('endTitle').textContent = victory ? 'Victory!' : 'Defeated by Diet Zombies';
         document.getElementById('endSub').textContent = victory
-          ? 'You defeated the Food Inspector and reclaimed the cheesy food storage!'
+          ? 'You defeated the Ultimate Food Inspector and reclaimed the cheesy food storage!'
           : 'Collect more Pizza, Chaat, Burger & Pasta fragments and strike back.';
         document.getElementById('stScore').textContent = state.score;
-        document.getElementById('stBest').textContent = state.bestScore;
+        document.getElementById('stLevel').textContent = state.level;
         document.getElementById('stKills').textContent = state.kills;
         document.getElementById('stFrags').textContent = state.fragsCollected;
         if (victory) SFX.win();
         setPhase(victory ? 'victory' : 'defeat');
       }
 
-      // =====================================================
-      // VECTOR CANVAS DRAWING (Logo Character, Foods, Zombies, Boss)
-      // =====================================================
       function drawFoodFragment(f, x, y, scale = 1) {
         ctx.save();
         ctx.translate(x, y);
         ctx.scale(scale, scale);
-
         ctx.fillStyle = 'rgba(0,0,0,0.34)';
-        ctx.beginPath();
-        ctx.ellipse(0, 14, 13, 5, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, 14, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
 
         if (f.id === 'pizza') {
           ctx.rotate(-0.2);
-          ctx.beginPath();
-          ctx.moveTo(0, -16);
-          ctx.lineTo(14, 11);
-          ctx.lineTo(-14, 11);
-          ctx.closePath();
-          ctx.fillStyle = '#FFCA28';
-          ctx.fill();
-          ctx.lineWidth = 2.2;
-          ctx.strokeStyle = '#7c2d12';
-          ctx.stroke();
-          ctx.strokeStyle = '#F26522';
-          ctx.lineWidth = 5.5;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(-13, 10.5);
-          ctx.lineTo(13, 10.5);
-          ctx.stroke();
-          ctx.fillStyle = '#dc2626';
-          ctx.beginPath();
-          ctx.arc(-4, 2, 2.8, 0, Math.PI * 2);
-          ctx.arc(4.5, 5.5, 2.5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(14, 11); ctx.lineTo(-14, 11); ctx.closePath();
+          ctx.fillStyle = '#FFCA28'; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = '#7c2d12'; ctx.stroke();
+          ctx.strokeStyle = '#F26522'; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-13, 10.5); ctx.lineTo(13, 10.5); ctx.stroke();
         } else if (f.id === 'chaat') {
-          ctx.fillStyle = '#d99b4e';
-          ctx.beginPath();
-          ctx.arc(0, 1, 13, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.lineWidth = 2.2;
-          ctx.strokeStyle = '#451a03';
-          ctx.stroke();
-          ctx.fillStyle = '#4CAF50';
-          ctx.beginPath();
-          ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#9a3412';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(-6, -2);
-          ctx.quadraticCurveTo(0, 5, 6, -1.5);
-          ctx.stroke();
-          ctx.fillStyle = '#FFCA28';
-          ctx.fillRect(-5.5, 2.2, 11, 2.2);
+          ctx.fillStyle = '#d99b4e'; ctx.beginPath(); ctx.arc(0, 1, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#4CAF50'; ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.fill();
         } else if (f.id === 'burger') {
-          ctx.fillStyle = '#d97706';
-          ctx.beginPath(); ctx.roundRect(-13, 5, 26, 6.5, 3); ctx.fill();
-          ctx.fillStyle = '#5c2d16';
-          ctx.beginPath(); ctx.roundRect(-12, 1, 24, 4.8, 2); ctx.fill();
-          ctx.fillStyle = '#FFCA28';
-          ctx.beginPath(); ctx.moveTo(-13, 0.5); ctx.lineTo(13, 0.5); ctx.lineTo(8, 5.5); ctx.lineTo(-3, 4); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#4CAF50';
-          ctx.beginPath(); ctx.roundRect(-13, -3.5, 26, 4, 2); ctx.fill();
-          ctx.fillStyle = '#f59e0b';
-          ctx.beginPath(); ctx.arc(0, -3.5, 12.5, Math.PI, 0); ctx.closePath(); ctx.fill();
-          ctx.lineWidth = 2; ctx.strokeStyle = '#451a03'; ctx.stroke();
+          ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.roundRect(-13, 5, 26, 6.5, 3); ctx.fill();
+          ctx.fillStyle = '#4CAF50'; ctx.beginPath(); ctx.roundRect(-13, -3.5, 26, 4, 2); ctx.fill();
+          ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(0, -3.5, 12.5, Math.PI, 0); ctx.closePath(); ctx.fill();
         } else {
-          ctx.fillStyle = '#fde68a';
-          ctx.beginPath(); ctx.ellipse(0, 0, 13, 10, 0.25, 0, Math.PI * 2); ctx.fill();
-          ctx.lineWidth = 2.2; ctx.strokeStyle = '#92400e'; ctx.stroke();
+          ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.ellipse(0, 0, 13, 10, 0.25, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.moveTo(-8, -3); ctx.quadraticCurveTo(0, 6, 8, -2.5); ctx.stroke();
-          ctx.fillStyle = '#22c55e';
-          ctx.beginPath(); ctx.ellipse(5, -6, 4, 2.2, -0.5, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       }
@@ -1169,95 +1213,140 @@
         ctx.save();
         ctx.translate(p.x, p.y);
 
-        // Warm glow base
         const g = ctx.createRadialGradient(0, 4, 4, 0, 4, p.r + 22);
         g.addColorStop(0, 'rgba(242, 101, 34, 0.35)');
         g.addColorStop(1, 'rgba(242, 101, 34, 0)');
         ctx.fillStyle = g;
         ctx.beginPath(); ctx.arc(0, 4, p.r + 22, 0, Math.PI * 2); ctx.fill();
 
-        // Facing arrow
         ctx.save();
         ctx.rotate(p.aim);
-        ctx.fillStyle = '#FFCA28';
-        ctx.strokeStyle = '#120d0a';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(p.r + 20, 0);
-        ctx.lineTo(p.r + 10, -6);
-        ctx.lineTo(p.r + 10, 6);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        ctx.fillStyle = '#FFCA28'; ctx.strokeStyle = '#120d0a'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(p.r + 20, 0); ctx.lineTo(p.r + 10, -6); ctx.lineTo(p.r + 10, 6); ctx.closePath();
+        ctx.fill(); ctx.stroke();
         ctx.restore();
 
-        // Shadow
         ctx.fillStyle = 'rgba(0,0,0,0.42)';
         ctx.beginPath(); ctx.ellipse(0, p.r + 5, p.r * 0.9, 7, 0, 0, Math.PI * 2); ctx.fill();
 
         ctx.translate(0, bob);
         ctx.rotate(tilt);
 
-        // Cream badge with orange rim
-        ctx.beginPath();
-        ctx.arc(0, 5, p.r * 0.92, 0, Math.PI * 2);
-        ctx.fillStyle = p.invuln > 0 ? '#fecaca' : '#fff8eb';
-        ctx.fill();
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = '#F26522';
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 5, p.r * 0.92, 0, Math.PI * 2);
+        ctx.fillStyle = p.invuln > 0 ? '#fecaca' : '#fff8eb'; ctx.fill();
+        ctx.lineWidth = 4; ctx.strokeStyle = '#F26522'; ctx.stroke();
 
-        // Leafy green chef's hat (#4CAF50)
-        ctx.fillStyle = '#4CAF50';
-        ctx.strokeStyle = '#120d0a';
-        ctx.lineWidth = 3.5;
+        ctx.fillStyle = '#4CAF50'; ctx.strokeStyle = '#120d0a'; ctx.lineWidth = 3.5;
         ctx.beginPath();
         ctx.moveTo(-19, 4);
         ctx.bezierCurveTo(-32, 4, -34, -9, -24, -18);
         ctx.bezierCurveTo(-24, -31, -9, -38, 0, -36);
         ctx.bezierCurveTo(9, -38, 24, -31, 24, -18);
         ctx.bezierCurveTo(34, -9, 32, 4, 19, 4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        ctx.closePath(); ctx.fill(); ctx.stroke();
 
-        // Bold orange "C"
-        ctx.fillStyle = '#F26522';
-        ctx.strokeStyle = '#120d0a';
-        ctx.lineWidth = 1.6;
-        ctx.font = '900 29px Georgia, serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('C', 0, 11);
-        ctx.strokeText('C', 0, 11);
-
+        ctx.fillStyle = '#F26522'; ctx.strokeStyle = '#120d0a'; ctx.lineWidth = 1.6;
+        ctx.font = '900 29px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('C', 0, 11); ctx.strokeText('C', 0, 11);
         ctx.restore();
       }
 
       function drawZombie(e) {
         ctx.save();
         ctx.translate(e.x, e.y);
+
         ctx.fillStyle = 'rgba(0,0,0,0.32)';
         ctx.beginPath(); ctx.ellipse(0, e.r * 0.9, e.r * 0.8, 5, 0, 0, Math.PI * 2); ctx.fill();
 
-        ctx.strokeStyle = '#0d1b0e';
-        ctx.lineWidth = 2.4;
-        if (e.name === 'Broccoli') {
+        ctx.strokeStyle = '#0d1b0e'; ctx.lineWidth = 2.4;
+        if (e.isMiniInspector) {
+          ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI * 2);
+          ctx.fillStyle = e.hitFlash > 0 ? '#fecaca' : '#263238';
+          ctx.fill();
+          ctx.strokeStyle = e.accent || '#EF4444';
+          ctx.stroke();
+
+          ctx.fillStyle = e.accent || '#F26522';
+          ctx.fillRect(-e.r * 0.58, -e.r * 0.36, e.r * 1.16, e.r * 0.28);
+
+          ctx.fillStyle = '#fff8eb';
+          ctx.fillRect(e.r * 0.34, 2, 7, 10);
+          ctx.strokeStyle = '#140f0c';
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(e.r * 0.34, 2, 7, 10);
+        } else {
           ctx.fillStyle = e.hitFlash > 0 ? '#fff' : '#84cc16';
           ctx.fillRect(-5, 3, 10, 13);
           ctx.fillStyle = e.hitFlash > 0 ? '#fff' : '#15803d';
-          ctx.beginPath(); ctx.arc(-9, -4, 10, 0, Math.PI * 2); ctx.arc(9, -4, 10, 0, Math.PI * 2); ctx.arc(0, -11, 11.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        } else if (e.name === 'Salad') {
-          ctx.fillStyle = e.hitFlash > 0 ? '#fff' : '#e2e8f0';
-          ctx.beginPath(); ctx.arc(0, 2, e.r, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#22c55e';
-          ctx.beginPath(); ctx.arc(-7, -2, 8, 0, Math.PI * 2); ctx.arc(6, -3, 8, 0, Math.PI * 2); ctx.arc(0, -7, 7, 0, Math.PI * 2); ctx.fill();
-        } else {
-          ctx.fillStyle = e.hitFlash > 0 ? '#fff' : (e.name === 'Kale' ? '#166534' : '#65a30d');
-          ctx.beginPath(); ctx.roundRect(-e.r * 0.65, -e.r, e.r * 1.3, e.r * 2, 8); ctx.fill(); ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(-9, -4, 10, 0, Math.PI * 2);
+          ctx.arc(9, -4, 10, 0, Math.PI * 2);
+          ctx.arc(0, -11, 11.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
         }
+
         ctx.fillStyle = '#fef08a';
         ctx.beginPath(); ctx.arc(-5, -3, 2.5, 0, Math.PI * 2); ctx.arc(5, -3, 2.5, 0, Math.PI * 2); ctx.fill();
+
+        if (e.hp < e.maxHp || state.level >= 2) {
+          const bw = e.r * 1.6;
+          ctx.fillStyle = 'rgba(0,0,0,0.65)';
+          ctx.fillRect(-bw * 0.5, -e.r - 12, bw, 5);
+          ctx.fillStyle = e.accent || '#22c55e';
+          ctx.fillRect(-bw * 0.5, -e.r - 12, bw * Math.max(0, e.hp / e.maxHp), 5);
+        }
+        ctx.restore();
+      }
+
+      function drawUltimateBoss(b) {
+        ctx.save();
+        ctx.translate(b.x, b.y);
+
+        const pulse = 1 + Math.sin(performance.now() * 0.006) * 0.08;
+        ctx.strokeStyle = 'rgba(255, 202, 40, 0.55)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, (b.r + 12) * pulse, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.beginPath(); ctx.ellipse(0, b.r + 7, b.r * 0.92, 9, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = b.hitFlash > 0 ? '#fecaca' : '#263238';
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#EF4444';
+        ctx.stroke();
+
+        ctx.fillStyle = '#F26522';
+        ctx.fillRect(-28, -17, 56, 13);
+
+        ctx.fillStyle = '#fff8eb';
+        ctx.fillRect(18, 4, 18, 24);
+        ctx.strokeStyle = '#140f0c';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(18, 4, 18, 24);
+
+        ctx.fillStyle = '#FFCA28';
+        ctx.beginPath(); ctx.arc(-11, 17, 7, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#FFCA28';
+        ctx.strokeStyle = '#140f0c';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-22, -b.r - 4);
+        ctx.lineTo(-15, -b.r - 20);
+        ctx.lineTo(-5, -b.r - 10);
+        ctx.lineTo(0, -b.r - 24);
+        ctx.lineTo(5, -b.r - 10);
+        ctx.lineTo(15, -b.r - 20);
+        ctx.lineTo(22, -b.r - 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
         ctx.restore();
       }
 
@@ -1269,22 +1358,15 @@
         const rx = vw * 0.5 + Math.cos(ang) * (Math.min(vw, vh) * 0.4);
         const ry = vh * 0.5 + Math.sin(ang) * (Math.min(vw, vh) * 0.36);
         ctx.save();
-        ctx.translate(rx, ry);
-        ctx.rotate(ang);
-        ctx.fillStyle = color;
-        ctx.strokeStyle = '#140f0c';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-9, -8); ctx.lineTo(-9, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.translate(rx, ry); ctx.rotate(ang);
+        ctx.fillStyle = color; ctx.strokeStyle = '#140f0c'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-9, -8); ctx.lineTo(-9, 8); ctx.closePath();
+        ctx.fill(); ctx.stroke();
         ctx.restore();
-        ctx.fillStyle = color;
-        ctx.font = '900 10px system-ui';
-        ctx.textAlign = 'center';
+        ctx.fillStyle = color; ctx.font = '900 10px system-ui'; ctx.textAlign = 'center';
         ctx.fillText(label, rx, ry - 14);
       }
 
-      // =====================================================
-      // MAIN UPDATE & RENDER LOOP
-      // =====================================================
       let lastTime = performance.now();
 
       function update(dt) {
@@ -1292,6 +1374,14 @@
           state.toastTimer -= dt;
           if (state.toastTimer <= 0) document.getElementById('toast').classList.remove('show');
         }
+
+        const hpPct = Math.max(0, Math.min(100, (state.player.hp / state.player.maxHp) * 100));
+        state.hpLagPct += (hpPct - state.hpLagPct) * Math.min(1, dt * 6);
+        if (state.boss) {
+          const bPct = Math.max(0, Math.min(100, (state.boss.hp / state.boss.maxHp) * 100));
+          state.bossLagPct += (bPct - state.bossLagPct) * Math.min(1, dt * 5);
+        }
+
         if (state.phase !== 'playing') return;
 
         const p = state.player;
@@ -1300,11 +1390,17 @@
         if (p.dashTimer > 0) p.dashTimer -= dt;
         if (p.magnetPulse > 0) p.magnetPulse -= dt;
 
-        for (const k of Object.keys(state.abCd)) {
-          if (state.abCd[k] > 0) state.abCd[k] = Math.max(0, state.abCd[k] - dt);
+        const regen = getRegenRate();
+        if (regen > 0 && p.hp < p.maxHp) {
+          p.hp = Math.min(p.maxHp, p.hp + regen * dt);
         }
 
-        // Movement
+        for (const ab of ABILITIES) {
+          if (ab.baseCd <= 0 || state.abLv[ab.id] <= 0) continue;
+          state.abCd[ab.id] = Math.max(0, state.abCd[ab.id] - dt);
+          if (state.abCd[ab.id] <= 0) autoFireAbility(ab.id);
+        }
+
         let mx = 0, my = 0;
         if (keys.KeyW || keys.ArrowUp) my -= 1;
         if (keys.KeyS || keys.ArrowDown) my += 1;
@@ -1326,13 +1422,11 @@
         p.x += p.vx * dt;
         p.y += p.vy * dt;
 
-        // Siege timer -> Food Inspector Boss
         if (!state.boss && !state.vaultKey) {
           state.siegeLeft = Math.max(0, state.siegeLeft - dt);
           if (state.siegeLeft <= 0) summonBoss();
         }
 
-        // Orbiting pizza wedges hit detection
         state.orbitAngle += dt * (2.6 + state.abLv.orbit * 0.4);
         const orbCount = 1 + state.abLv.orbit;
         const orbR = 62 + state.abLv.orbit * 6;
@@ -1343,28 +1437,12 @@
           for (const e of state.enemies) {
             if (Math.hypot(e.x - ox, e.y - oy) < e.r + 16 && e.hitFlash <= 0) {
               dealDamage(e, 18 + state.abLv.orbit * 7, '#F26522');
-              SFX.pop();
             }
           }
           if (state.boss && Math.hypot(state.boss.x - ox, state.boss.y - oy) < state.boss.r + 16 && state.boss.hitFlash <= 0) {
             damageBoss(16 + state.abLv.orbit * 6);
           }
         }
-
-        // Auto Pasta stream
-        state.autoPastaCd -= dt;
-        if (state.autoPastaCd <= 0 && (state.enemies.length || state.boss)) {
-          state.autoPastaCd = Math.max(0.55, 1.35 - state.abLv.pasta * 0.14);
-          firePastaBarrage(1);
-        }
-
-        // Spawn & prune fragments around camera
-        state.spawnFragCd -= dt;
-        if (state.spawnFragCd <= 0 && state.fragments.length < 28) {
-          state.spawnFragCd = 0.55;
-          spawnFragment();
-        }
-        state.fragments = state.fragments.filter((f) => Math.hypot(f.x - p.x, f.y - p.y) < 1200);
 
         for (let i = state.fragments.length - 1; i >= 0; i--) {
           const f = state.fragments[i];
@@ -1379,7 +1457,7 @@
           if (d < p.r + f.r + 4) {
             state.fragsCollected += 1;
             state.score += f.score;
-            state.xp += f.xp;
+            state.xp += f.xp * (f.xpMult || 1);
             SFX.chime();
             addParticles(f.x, f.y, f.color, 6);
             state.fragments.splice(i, 1);
@@ -1387,30 +1465,35 @@
               state.xp -= state.xpNeed;
               state.level += 1;
               state.xpNeed = Math.round(state.xpNeed * 1.32);
+              state.player.maxHp += 10;
+              state.player.hp = Math.min(state.player.maxHp, state.player.hp + 10);
               openDraft();
               return;
             }
           }
         }
 
-        // Spawn & update diet zombies
-        state.spawnEnemyCd -= dt;
-        if (state.spawnEnemyCd <= 0 && state.enemies.length < 18 + state.level * 2) {
-          state.spawnEnemyCd = Math.max(0.45, 1.4 - state.level * 0.08);
-          spawnEnemy();
+        if (!state.boss && !state.vaultKey) {
+          state.spawnEnemyCd -= dt;
+          if (state.spawnEnemyCd <= 0 && state.enemies.length < 18 + state.level * 2) {
+            state.spawnEnemyCd = Math.max(0.42, 1.3 - state.level * 0.07);
+            spawnEnemy();
+          }
         }
         for (let i = state.enemies.length - 1; i >= 0; i--) {
           const e = state.enemies[i];
           if (e.hitFlash > 0) e.hitFlash -= dt;
           if (e.hp <= 0) {
+            const dx = e.x;
+            const dy = e.y;
             state.kills += 1;
-            state.score += 110;
-            addParticles(e.x, e.y, '#4CAF50', 10);
+            state.score += e.score || 110;
+            addParticles(dx, dy, e.accent || '#4CAF50', 10);
+            dropFoodAtExact(dx, dy, e.hpScale || 1, e.xpBonus || 1);
             state.enemies.splice(i, 1);
             continue;
           }
           const d = Math.hypot(p.x - e.x, p.y - e.y) || 1;
-          if (d > 1400) { state.enemies.splice(i, 1); continue; }
           e.x += ((p.x - e.x) / d) * e.speed * dt;
           e.y += ((p.y - e.y) / d) * e.speed * dt;
           if (d < p.r + e.r && p.invuln <= 0) {
@@ -1422,7 +1505,6 @@
           }
         }
 
-        // Boss AI (telegraphed slam / charge)
         if (state.boss) {
           const b = state.boss;
           if (b.hitFlash > 0) b.hitFlash -= dt;
@@ -1455,7 +1537,7 @@
             b.y += ((p.y - b.y) / d) * b.speed * dt;
             b.attackCd -= dt;
             if (b.attackCd <= 0) {
-              b.attackCd = 3.1;
+              b.attackCd = 3.0;
               b.telegraph = Math.random() < 0.5
                 ? { type: 'slam', x: p.x, y: p.y, r: 105, t: 0.9, maxT: 0.9 }
                 : { type: 'charge', x: b.x, y: b.y, r: 50, t: 0.65, maxT: 0.65 };
@@ -1467,7 +1549,6 @@
           }
         }
 
-        // Vault Key pickup
         if (state.vaultKey) {
           state.vaultKey.bob += dt * 4;
           if (Math.hypot(state.vaultKey.x - p.x, state.vaultKey.y - p.y) < state.vaultKey.r + p.r + 12) {
@@ -1477,7 +1558,6 @@
           }
         }
 
-        // Projectiles (homing pasta)
         for (let i = state.projectiles.length - 1; i >= 0; i--) {
           const pr = state.projectiles[i];
           const target = state.boss || state.enemies[0];
@@ -1486,27 +1566,21 @@
             pr.vx += Math.cos(ang) * 460 * dt;
             pr.vy += Math.sin(ang) * 460 * dt;
           }
-          pr.x += pr.vx * dt;
-          pr.y += pr.vy * dt;
-          pr.rot = Math.atan2(pr.vy, pr.vx);
-          pr.life -= dt;
+          pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.rot = Math.atan2(pr.vy, pr.vx); pr.life -= dt;
           let hit = false;
           for (const e of state.enemies) {
             if (Math.hypot(e.x - pr.x, e.y - pr.y) < e.r + 12) {
               dealDamage(e, pr.dmg, '#FFCA28');
               addParticles(pr.x, pr.y, '#FFCA28', 6);
-              hit = true;
-              break;
+              hit = true; break;
             }
           }
           if (!hit && state.boss && Math.hypot(state.boss.x - pr.x, state.boss.y - pr.y) < state.boss.r + 12) {
-            damageBoss(pr.dmg);
-            hit = true;
+            damageBoss(pr.dmg); hit = true;
           }
           if (hit || pr.life <= 0) state.projectiles.splice(i, 1);
         }
 
-        // Meteors
         for (let i = state.meteors.length - 1; i >= 0; i--) {
           const m = state.meteors[i];
           m.t -= dt;
@@ -1523,11 +1597,9 @@
           }
         }
 
-        // Rings, particles, popups
         for (let i = state.rings.length - 1; i >= 0; i--) {
           const rg = state.rings[i];
-          rg.r += (rg.maxR - rg.r) * dt * 11;
-          rg.life -= dt;
+          rg.r += (rg.maxR - rg.r) * dt * 11; rg.life -= dt;
           if (rg.life <= 0) state.rings.splice(i, 1);
         }
         for (let i = state.particles.length - 1; i >= 0; i--) {
@@ -1548,7 +1620,6 @@
         ctx.clearRect(0, 0, vw, vh);
         ctx.save();
 
-        // Strict camera lock on player + subtle micro-shake
         let sx = 0, sy = 0;
         if (state.shake > 0.2) {
           sx = (Math.random() - 0.5) * state.shake;
@@ -1559,7 +1630,6 @@
         const camY = state.player.y - vh * 0.5 + sy;
         ctx.translate(-camX, -camY);
 
-        // Infinite deterministic 320x320 kitchen floor chunks
         const sxChunk = Math.floor(camX / CHUNK_SIZE) - 1;
         const exChunk = Math.floor((camX + vw) / CHUNK_SIZE) + 1;
         const syChunk = Math.floor(camY / CHUNK_SIZE) - 1;
@@ -1575,108 +1645,46 @@
             ctx.strokeStyle = 'rgba(255, 248, 235, 0.06)';
             ctx.lineWidth = 2;
             ctx.strokeRect(x, y, CHUNK_SIZE, CHUNK_SIZE);
-
-            // Inner subtle grout cross
-            ctx.strokeStyle = 'rgba(255, 248, 235, 0.03)';
-            ctx.beginPath();
-            ctx.moveTo(x + CHUNK_SIZE / 2, y); ctx.lineTo(x + CHUNK_SIZE / 2, y + CHUNK_SIZE);
-            ctx.moveTo(x, y + CHUNK_SIZE / 2); ctx.lineTo(x + CHUNK_SIZE, y + CHUNK_SIZE / 2);
-            ctx.stroke();
-
-            // Decorative spice sack / chalk mark
             if (h > 0.7) {
               ctx.fillStyle = 'rgba(242, 101, 34, 0.08)';
-              ctx.beginPath();
-              ctx.arc(x + 90, y + 90, 22, 0, Math.PI * 2);
-              ctx.fill();
-            } else if (h < 0.22) {
-              ctx.strokeStyle = 'rgba(76, 175, 80, 0.1)';
-              ctx.lineWidth = 3;
-              ctx.beginPath();
-              ctx.arc(x + 220, y + 210, 28, 0, Math.PI * 1.4);
-              ctx.stroke();
+              ctx.beginPath(); ctx.arc(x + 90, y + 90, 22, 0, Math.PI * 2); ctx.fill();
             }
           }
         }
 
-        // Boss telegraphs
         if (state.boss && state.boss.telegraph) {
           const tl = state.boss.telegraph;
-          ctx.fillStyle = 'rgba(239, 68, 68, 0.18)';
-          ctx.strokeStyle = '#EF4444';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(tl.x, tl.y, tl.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.18)'; ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(tl.x, tl.y, tl.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }
 
-        // Meteor telegraphs
         for (const m of state.meteors) {
-          ctx.fillStyle = 'rgba(255, 202, 40, 0.16)';
-          ctx.strokeStyle = '#FFCA28';
-          ctx.lineWidth = 2.5;
+          ctx.fillStyle = 'rgba(255, 202, 40, 0.16)'; ctx.strokeStyle = '#FFCA28'; ctx.lineWidth = 2.5;
           ctx.setLineDash([6, 5]);
           ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.setLineDash([]);
         }
 
-        // Rings
         for (const rg of state.rings) {
           ctx.globalAlpha = Math.max(0, rg.life * 2);
-          ctx.strokeStyle = rg.color;
-          ctx.lineWidth = 5;
+          ctx.strokeStyle = rg.color; ctx.lineWidth = 5;
           ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); ctx.stroke();
         }
         ctx.globalAlpha = 1;
 
-        // Food fragments
-        for (const f of state.fragments) {
-          drawFoodFragment(f, f.x, f.y + Math.sin(f.bob) * 3, 1);
-        }
-
-        // Diet zombies
+        for (const f of state.fragments) drawFoodFragment(f, f.x, f.y + Math.sin(f.bob) * 3, 1);
         for (const e of state.enemies) drawZombie(e);
 
-        // Food Inspector Boss
-        if (state.boss) {
-          const b = state.boss;
-          ctx.save();
-          ctx.translate(b.x, b.y);
-          ctx.fillStyle = 'rgba(0,0,0,0.42)';
-          ctx.beginPath(); ctx.ellipse(0, b.r + 6, b.r * 0.9, 8, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2);
-          ctx.fillStyle = b.hitFlash > 0 ? '#fecaca' : '#263238';
-          ctx.fill();
-          ctx.lineWidth = 5; ctx.strokeStyle = '#EF4444'; ctx.stroke();
-          // Visor
-          ctx.fillStyle = '#F26522';
-          ctx.fillRect(-26, -16, 52, 12);
-          // Clipboard
-          ctx.fillStyle = '#fff8eb';
-          ctx.fillRect(16, 4, 18, 24);
-          ctx.strokeStyle = '#140f0c'; ctx.lineWidth = 2; ctx.strokeRect(16, 4, 18, 24);
-          // Whistle
-          ctx.fillStyle = '#FFCA28';
-          ctx.beginPath(); ctx.arc(-10, 16, 7, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-        }
+        if (state.boss) drawUltimateBoss(state.boss);
 
-        // Vault Key
         if (state.vaultKey) {
           const k = state.vaultKey;
           const ky = k.y + Math.sin(k.bob) * 7;
-          ctx.beginPath(); ctx.arc(k.x, ky, k.r + 12, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255, 202, 40, 0.34)'; ctx.fill();
-          ctx.fillStyle = '#FFCA28';
-          ctx.strokeStyle = '#140f0c';
-          ctx.lineWidth = 3;
-          ctx.fillRect(k.x - 16, ky - 5, 36, 10);
-          ctx.strokeRect(k.x - 16, ky - 5, 36, 10);
+          ctx.fillStyle = '#FFCA28'; ctx.strokeStyle = '#140f0c'; ctx.lineWidth = 3;
+          ctx.fillRect(k.x - 16, ky - 5, 36, 10); ctx.strokeRect(k.x - 16, ky - 5, 36, 10);
           ctx.beginPath(); ctx.arc(k.x - 18, ky, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }
 
-        // Orbiting pizza wedges
         const p = state.player;
         const orbCount = 1 + state.abLv.orbit;
         const orbR = 62 + state.abLv.orbit * 6;
@@ -1685,66 +1693,45 @@
           drawFoodFragment({ id: 'pizza' }, p.x + Math.cos(a) * orbR, p.y + Math.sin(a) * orbR, 0.85);
         }
 
-        // Pasta projectiles
         for (const pr of state.projectiles) {
-          ctx.save();
-          ctx.translate(pr.x, pr.y);
-          ctx.rotate(pr.rot);
-          ctx.strokeStyle = '#fde68a';
-          ctx.lineWidth = 5;
-          ctx.lineCap = 'round';
+          ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(pr.rot);
+          ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 5; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(-10, -2); ctx.quadraticCurveTo(0, 6, 10, -2); ctx.stroke();
-          ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 2; ctx.stroke();
           ctx.restore();
         }
 
-        // Player (Chaat Puchka Logo Character)
         drawLogoPlayer(p);
 
-        // Particles & Popups
         for (const pt of state.particles) {
-          ctx.globalAlpha = Math.max(0, pt.life);
-          ctx.fillStyle = pt.color;
+          ctx.globalAlpha = Math.max(0, pt.life); ctx.fillStyle = pt.color;
           ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalAlpha = 1;
-        ctx.font = '900 13px system-ui';
-        ctx.textAlign = 'center';
+        ctx.font = '900 13px system-ui'; ctx.textAlign = 'center';
         for (const pop of state.popups) {
-          ctx.globalAlpha = Math.max(0, pop.life);
-          ctx.fillStyle = pop.color;
+          ctx.globalAlpha = Math.max(0, pop.life); ctx.fillStyle = pop.color;
           ctx.fillText(pop.text, pop.x, pop.y);
         }
         ctx.globalAlpha = 1;
-
         ctx.restore();
 
-        // Screen-space Radar Pointers
         if (state.vaultKey) drawRadar(state.vaultKey.x, state.vaultKey.y, '#FFCA28', 'KEY');
         else if (state.boss) drawRadar(state.boss.x, state.boss.y, '#EF4444', 'BOSS');
         else if (state.fragments.length) drawRadar(state.fragments[0].x, state.fragments[0].y, '#4CAF50', 'FOOD');
-
-        // Virtual Touch Joystick graphic
-        if (joy.active) {
-          ctx.strokeStyle = 'rgba(255,248,235,0.45)';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.arc(joy.sx, joy.sy, 46, 0, Math.PI * 2); ctx.stroke();
-          ctx.fillStyle = 'rgba(242,101,34,0.85)';
-          ctx.beginPath(); ctx.arc(joy.sx + joy.dx * 46, joy.sy + joy.dy * 46, 18, 0, Math.PI * 2); ctx.fill();
-        }
       }
 
       function loop(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-        update(dt);
-        draw();
+        try {
+          const dt = Math.min(0.05, (now - lastTime) / 1000);
+          lastTime = now;
+          update(dt);
+          draw();
+        } catch (err) {
+          reportError(err && err.message ? err.message : err);
+        }
         requestAnimationFrame(loop);
       }
 
-      // =====================================================
-      // WIRE TOP HUD & MODAL CONTROLS
-      // =====================================================
       document.querySelectorAll('.dur-btn').forEach((b) => {
         if (!b.dataset.dur) return;
         b.addEventListener('click', () => {
@@ -1776,7 +1763,6 @@
         e.target.textContent = on ? 'SFX ON' : 'MUTED';
       });
 
-      // Editable Kitchen Order ETA (08:00 default)
       const etaPill = document.getElementById('etaPill');
       const etaDisplay = document.getElementById('etaDisplay');
       const etaInput = document.getElementById('etaInput');
@@ -1785,20 +1771,15 @@
         etaInput.value = etaDisplay.textContent;
         etaDisplay.style.display = 'none';
         etaInput.style.display = 'inline-block';
-        etaInput.focus();
-        etaInput.select();
+        etaInput.focus(); etaInput.select();
       });
       function commitEta() {
         const parts = etaInput.value.trim().split(':');
         let sec = state.etaSec;
         if (parts.length === 2) sec = Math.max(0, (Number(parts[0]) || 0) * 60 + (Number(parts[1]) || 0));
         else if (!Number.isNaN(Number(etaInput.value))) sec = Math.max(0, Number(etaInput.value) * 60);
-        state.etaSec = sec;
-        state.etaRunning = sec > 0;
-        state.etaDone = false;
-        etaInput.style.display = 'none';
-        etaDisplay.style.display = 'inline';
-        drawEta();
+        state.etaSec = sec; state.etaRunning = sec > 0; state.etaDone = false;
+        etaInput.style.display = 'none'; etaDisplay.style.display = 'inline'; drawEta();
       }
       etaInput.addEventListener('blur', commitEta);
       etaInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') commitEta(); });
@@ -1806,15 +1787,12 @@
         if (!state.etaRunning) return;
         if (state.etaSec > 0) { state.etaSec -= 1; drawEta(); }
         else if (!state.etaDone) {
-          state.etaDone = true;
-          state.etaRunning = false;
-          etaDisplay.textContent = 'READY';
-          SFX.win();
+          state.etaDone = true; state.etaRunning = false;
+          etaDisplay.textContent = 'READY'; SFX.win();
           showToast('Your Chaat Puchka order is READY!');
         }
       }, 1000);
 
-      // Boot
       window.addEventListener('resize', resize);
       resize();
       drawEta();
